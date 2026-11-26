@@ -305,6 +305,12 @@ def test_origin_simplification():
     g27 = Geodesic(q, [14, 1, 14, 1])
     assert g26 == g27
 
+    # intricated brackets
+    g28 = Geodesic(q, [15, 18, 1, 14, 5, 6, 9, 16, 11, 0, 17, 20])
+    g28.origin_simplification()
+    g29 = Geodesic(q, [6, 9])
+    assert g28 == g29
+
 
 
 def test_star_shaped_space():

@@ -548,8 +548,6 @@ class Geodesic:
             sage: Q = QuadSystem(m)
             sage: Q
             OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
-
-            Remove a spur at origin.
             sage: p = Geodesic(Q, [5, 12, 1, 4])
             sage: p.origin_simplification()
             sage: p
@@ -600,100 +598,49 @@ class Geodesic:
             geo.popleft()
             turn_remove_left(s)
             bracket_removal(Q, geo, s, True, 0, d)
-            if geo:
-                first_turn = self._quadsystem.turn(Q._ep(geo[-1]), geo[0])
-                while first_turn == 0 and geo:
-                    geo.pop()
-                    geo.popleft()
-                    turn_remove(s)
-                    turn_remove_left(s)
             self.origin_simplification() # there may now be a bracket starting at the origin
 
         elif first_turn == 1 and len(s) >= 2 and s[-1][0] == 2 and s[-2][0] == 1: # bracket ending at the origin
             geo.popleft()
             turn_remove_left(s)
             bracket_removal(Q, geo, s, True, s[-1][1], d)
-            if geo:
-                first_turn = self._quadsystem.turn(Q._ep(geo[-1]), geo[0])
-                while first_turn == 0 and geo:
-                    geo.pop()
-                    geo.popleft()
-                    turn_remove(s)
-                    turn_remove_left(s)
             self.origin_simplification() # there may now be a bracket starting at the origin
 
         elif first_turn == d - 1 and len(s) >= 1 and s[-1][0] == d - 1: # bracket ending at the origin
             geo.popleft()
             turn_remove_left(s)
             bracket_removal(Q, geo, s, False, 0, d)
-            if geo:
-                first_turn = self._quadsystem.turn(Q._ep(geo[-1]), geo[0])
-                while first_turn == 0 and geo:
-                    geo.pop()
-                    geo.popleft()
-                    turn_remove(s)
-                    turn_remove_left(s)
             self.origin_simplification() # there may now be a bracket starting at the origin
                     
         elif first_turn == d - 1 and len(s) >= 2 and s[-1][0] == d - 2 and s[-2][0] == d - 1: # bracket ending at the origin
             geo.popleft()
             turn_remove_left(s)
             bracket_removal(Q, geo, s, False, s[-1][1], d)
-            if geo:
-                first_turn = self._quadsystem.turn(Q._ep(geo[-1]), geo[0])
-                while first_turn == 0 and geo:
-                    geo.pop()
-                    geo.popleft()
-                    turn_remove(s)
-                    turn_remove_left(s)
+            self.origin_simplification()
 
         elif first_turn == 1 and len(s) >= 1 and s[0][0] == 1: # bracket starting at the origin
             geo.pop()
             turn_remove(s)
             bracket_removal_left(Q, geo, s, True, 0, d)
-            if geo:
-                first_turn = self._quadsystem.turn(Q._ep(geo[-1]), geo[0])
-                while first_turn == 0 and geo:
-                    geo.pop()
-                    geo.popleft()
-                    turn_remove(s)
-                    turn_remove_left(s)
+            self.origin_simplification()
 
         elif first_turn == 1 and len(s) >= 2 and s[0][0] == 2 and s[1][0] == 1: # bracket starting at the origin
             geo.pop()
             turn_remove(s)
             bracket_removal_left(Q, geo, s, True, s[0][1], d)
-            if geo:
-                first_turn = self._quadsystem.turn(Q._ep(geo[-1]), geo[0])
-                while first_turn == 0 and geo:
-                    geo.pop()
-                    geo.popleft()
-                    turn_remove(s)
-                    turn_remove_left(s)
+            self.origin_simplification()
 
         elif first_turn == d - 1 and len(s) >= 1 and s[0][0] == d - 1: # bracket starting at the origin
             geo.pop()
             turn_remove(s)
             bracket_removal_left(Q, geo, s, False, 0, d)
-            if geo:
-                first_turn = self._quadsystem.turn(Q._ep(geo[-1]), geo[0])
-                while first_turn == 0 and geo:
-                    geo.pop()
-                    geo.popleft()
-                    turn_remove(s)
-                    turn_remove_left(s)
+            self.origin_simplification()
                     
         elif first_turn == d - 1 and len(s) >= 2 and s[0][0] == d - 2 and s[1][0] == d - 1: # bracket starting at the origin
             geo.pop()
             turn_remove(s)
             bracket_removal_left(Q, geo, s, False, s[0][1], d)
-            if geo:
-                first_turn = self._quadsystem.turn(Q._ep(geo[-1]), geo[0])
-                while first_turn == 0 and geo:
-                    geo.pop()
-                    geo.popleft()
-                    turn_remove(s)
-                    turn_remove_left(s)
+            self.origin_simplification()
 
         elif first_turn == 2 and (len(s) >= 2 or (len(s) == 1 and s[0][0] != 2)): # bracket containing the origin
             while first_turn == 2:
