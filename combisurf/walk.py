@@ -119,6 +119,7 @@ class Walk:
         for e in self._walk:
             for f in quad_system._proj[e]:
                 geodesic.add_edge(f)
+        geodesic.origin_simplification()
         geodesic.canonical()
         return geodesic
     
