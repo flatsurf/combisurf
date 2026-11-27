@@ -771,14 +771,9 @@ class Geodesic:
                     elif len(s) == 1 and s[0][1] == 1: # whole geodesic is a L
                         (t3, n3) = s.pop()
                         if t3 == 3:
+                            first_turn = d - 3
                             turn_add(s, d - 2, n2)
-                            if n1 == 0 and n2 == 0:
-                                turn_add(s, d - 1, 1)
-                                first_turn = d - 3
-                            elif n1 == 0 or n2 == 0:
-                                turn_add(s, d - 1, 1)
-                            else:
-                                turn_add(s, d - 1, 1)
+                            turn_add(s, d - 1, 1)
                             turn_add(s, d - 2, n1)
                             l = deque([])
                             e = geo[0]

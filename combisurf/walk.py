@@ -146,6 +146,7 @@ class Walk:
             sage: w3.is_homotopic(w5)
             False
             sage: w6 = Walk(m, [11])
+            sage: w3.is_homotopic(w6)
             True
         """
         if self._oriented_map != other._oriented_map:

@@ -353,7 +353,29 @@ def test_canonical():
     g7 = Geodesic(q, [23, 2, 17, 22, 7, 14, 3, 18])
     assert g6 == g7
 
-    # TODO: add test with whole geodesic L of small size !
+    # whole geodesic L of length 2
+    geo0 = Geodesic(q, [3, 12])
+    geo0.canonical()
+    geo0._check()
+    geo1 = Geodesic(q, [11, 8])
+    assert geo0 == geo1
+    geo2 = Geodesic(q, [12, 3])
+    geo2.canonical()
+    geo2._check()
+    geo3 = Geodesic(q, [8, 11])
+    assert geo2 == geo3
+
+    # whole geodesic L
+    geo4 = Geodesic(q, [12, 23, 0, 7])
+    geo4.canonical()
+    geo4._check()
+    geo5 = Geodesic(q, [0, 5, 20, 11])
+    assert geo4 == geo5
+    geo6 = Geodesic(q, [9, 10, 15, 6])
+    geo6.canonical()
+    geo6._check()
+    geo7 = Geodesic(q, [23, 6, 1, 16])
+    assert geo6 == geo7
 
     # general L
     g8 = Geodesic(q, [20, 19, 6, 11])
