@@ -772,7 +772,13 @@ class Geodesic:
                         (t3, n3) = s.pop()
                         if t3 == 3:
                             turn_add(s, d - 2, n2)
-                            turn_add(s, d - 1, 1)
+                            if n1 == 0 and n2 == 0:
+                                turn_add(s, d - 1, 1)
+                                first_turn = d - 3
+                            elif n1 == 0 or n2 == 0:
+                                turn_add(s, d - 1, 1)
+                            else:
+                                turn_add(s, d - 1, 1)
                             turn_add(s, d - 2, n1)
                             l = deque([])
                             e = geo[0]
@@ -799,7 +805,7 @@ class Geodesic:
                                 turn_add(s, d - 1, 1)
                             turn_add(s, d - 2, n1 - 1)
                             l = deque([])
-                            e = geo[1]
+                            e = geo[0]
                             e1 = Q._ep(e)
                             for j in range(n2):
                                 e = geo[1 + j]

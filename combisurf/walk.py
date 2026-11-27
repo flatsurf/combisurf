@@ -131,7 +131,7 @@ class Walk:
         EXAMPLES::
         
             sage: from combisurf import OrientedMap, QuadSystem, Geodesic, Walk
-            sage: m = OrientedMap(vp=[[0, 2, 4, 6],[7, 8, 5], [9, 10, 12, 11], [3, 15, 1, 13, 14]])
+            sage: m = OrientedMap(vp=[[0, 2, 4, 6], [7, 8, 5], [9, 10, 12, 11], [3, 15, 1, 13, 14]])
             sage: w1 = Walk(m, [])
             sage: w2 = Walk(m, [4, 8, 11, 9, 7])
             sage: w3 = Walk(m, [6, 5])
@@ -146,6 +146,7 @@ class Walk:
             sage: w3.is_homotopic(w5)
             False
             sage: w6 = Walk(m, [11])
+            True
         """
         if self._oriented_map != other._oriented_map:
             raise ValueError("The walk belong to different maps.")

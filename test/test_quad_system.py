@@ -353,6 +353,8 @@ def test_canonical():
     g7 = Geodesic(q, [23, 2, 17, 22, 7, 14, 3, 18])
     assert g6 == g7
 
+    # TODO: add test with whole geodesic L of small size !
+
     # general L
     g8 = Geodesic(q, [20, 19, 6, 11])
     g8.canonical()
@@ -387,10 +389,6 @@ def test_canonical():
     g16._check()
     g17 = Geodesic(q, [18, 9, 20, 3, 18, 9, 16, 23, 2, 17, 4, 11, 4, 3])
     assert g16 == g17
-
-
-    
-
 
 
 def test_star_shaped_space():
