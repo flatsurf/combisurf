@@ -110,7 +110,7 @@ def test_quad_system_matches_QuadSystem():
     # fed the decomposition that QuadSystem uses, the two agree, projection
     # included
     from combisurf import QuadSystem
-    from combisurf.quad_systems import tree_co_tree
+    from combisurf.quad_system import tree_co_tree
 
     tested = 0
     for m in sample_maps():
@@ -230,6 +230,9 @@ def test_quad_system_relabel():
 
 
 def test_origin_simplification():
+    from combisurf import OrientedMap
+    from combisurf import QuadSystem, Geodesic
+
     m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12, 14], [3, 11, 13, 7, 1, 9, 15]])
     forest = array('i', [-1, 1, 5])
     coforest = array('i', [-1])
@@ -312,6 +315,9 @@ def test_origin_simplification():
     assert g28 == g29
 
 def test_canonical():
+    from combisurf import OrientedMap
+    from combisurf import QuadSystem, Geodesic
+
     m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12, 14], [3, 11, 13, 7, 1, 9, 15]])
     forest = array('i', [-1, 1, 5])
     coforest = array('i', [-1])
@@ -386,6 +392,9 @@ def test_canonical():
 
 
 def test_star_shaped_space():
+    from combisurf import OrientedMap
+    from combisurf import QuadSystem, StarShapedSpace
+    
     m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
     q = QuadSystem(m)
     s0 = StarShapedSpace(q, 0)
