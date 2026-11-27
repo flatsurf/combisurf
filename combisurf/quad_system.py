@@ -313,7 +313,6 @@ class QuadSystem:
 
 
 class Geodesic:
-    #TODO: add a check function
     r"""
     A geodesic in a quadsystem
 
@@ -360,7 +359,39 @@ class Geodesic:
             self._geodesic = deque(geo)
             self._turn_sequence = deque(turn)
                 
+    def _check(self):
+        r"""
+        Check if the turn sequence corresponds to the geodesic.
+        
+        :TODO: check the existence of brackets
+        """
 
+        if len(self._geodesic) == 0 and len(self._turn_sequence) != 0:
+            raise ValueError("Empty geodesic with non empty turn sequence.")
+        elif len(self._geodesic) == 0 and len(self._turn_sequence) == 0:
+            return
+        else:
+            length = 1
+            for elt in self._turn_sequence:
+                length += elt[1]
+            if length != len(self._geodesic):
+                raise ValueError("The length of the turn sequence does not correspond to the length of the geodesic.")
+
+            cur_turn = 0
+            cur_in_turn = 0
+            for i in range(len(self._geodesic)-1):
+                real_turn = self._quadsystem.turn(self._quadsystem._quad._ep(self._geodesic[i]), self._geodesic[i+1])
+                if real_turn == 0:
+                    raise ValueError("Cannot have a geodesic path with a spur.")
+                if real_turn != self._turn_sequence[cur_turn][0]:
+                    raise ValueError(f"The turn between {self._geodesic[i]} and {self._geodesic[i+1]} does not match the turn in the turn sequence.")
+                else:
+                    cur_in_turn += 1
+                    if cur_in_turn == self._turn_sequence[cur_turn][1]:
+                        cur_turn += 1
+                        cur_in_turn = 0
+
+            
     def __eq__(self, other):
         return (self._quadsystem == other._quadsystem) and (self._geodesic == other._geodesic)
 
@@ -675,13 +706,10 @@ class Geodesic:
             sage: Q = QuadSystem(m)
             sage: Q
             OrientedMap("(0,4,5,3,1,2,6,7)(~0,~3,~6,~4,~1,~7,~5,~2)", "(0,~2,1,~4)(~0,7,~1,3)(2,~5,4,~6)(~3,5,~7,6)")
-            
             sage: p = Geodesic(Q, [7, 4])
             sage: p.canonical()
             sage: p
             Geodesic "deque([14, 9])" with turns "deque([(6, 1)])"
-            
-            TODO: Make new examples and tests.
         """
 
         Q = self._quadsystem._quad
@@ -695,8 +723,7 @@ class Geodesic:
             raise ValueError("This is not a cyclic geodesic path")
         elif len(geo) == 0:
             return
-
-        self.origin_simplification()
+            
         first_turn = self._quadsystem.turn(Q._ep(geo[-1]), geo[0])
         
         if first_turn == 2 and len(s) == 1 and s[0][0] == 2: # whole geodesic of turn 2
@@ -711,8 +738,7 @@ class Geodesic:
             s.append((d - 2, m))
             
         else:
-            i = 0
-            while i <= len(geo):
+            for _ in range(len(geo)):
                 if first_turn == 1: # left L
                     if len(s) == 0:
                         n1 = 0
@@ -817,7 +843,6 @@ class Geodesic:
                             l.appendleft(fp[fp[e1]])
                         l.appendleft(fp[e1])
                         geo.extend(l)
-                i+=1
                 geo.rotate()
                 turn_add_left(s, first_turn, 1)
                 (t1, n1) = s.pop()
