@@ -114,10 +114,16 @@ class Walk:
             True
         """
         if self._oriented_map != other._oriented_map:
-            raise ValueError("The walk belong to different maps.")
+            raise ValueError("the walks belong to different maps")
 
-        geodesic_self = self.geodesic()
-        geodesic_other = other.geodesic()
+        m = self._oriented_map
+        m._check_walk(self, closed=True)
+        m._check_walk(other, closed=True)
+        
+        if quad_system is None:
+            quad_system = QuadSystem(m)
+        geodesic_self = self.geodesic(quad_system=quad_system)
+        geodesic_other = other.geodesic(quad_system=quad_system)
         
         if len(geodesic_self) != len(geodesic_other):
             return False
