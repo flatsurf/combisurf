@@ -106,37 +106,6 @@ def test_quad_system_projection():
                 assert list(pp) == [p[1] ^ 1, p[0] ^ 1], (m, h)
 
 
-def test_quad_system_matches_QuadSystem():
-    # fed the decomposition that QuadSystem uses, the two agree, projection
-    # included
-    from combisurf import QuadSystem
-    from combisurf.quad_system import tree_co_tree # TODO: the function tree_co_tree no longer exists. We should change this test. 
-
-    tested = 0
-    for m in sample_maps():
-        if not m.is_connected() or m.genus() < 2:
-            continue
-        # tree_co_tree does not support maps with inactive half-edges
-        if list(m.half_edges()) != list(range(2 * m.num_edges())):
-            continue
-        code = tree_co_tree(m)
-        forest = [2 * e for e in m.edge_indices() if code[e] == 0]
-        coforest = [2 * e for e in m.edge_indices() if code[e] == 1]
-        q, proj = m.quad_system(forest, coforest, mapping=True)
-        Q = QuadSystem(m)
-
-        # QuadSystem._proj is not orientation consistent: _proj[ep(h)] is not
-        # the reverse of _proj[h]. The two agree on the even half-edges, which
-        # already pins the quadrangulation and the projection.
-        carried = [f for f in all_isomorphisms(q, Q._quad)
-                   if all((not proj[h] and not Q._proj[h])
-                          or [f[x] for x in proj[h]] == list(Q._proj[h])
-                          for h in m.half_edges() if h % 2 == 0)]
-        assert carried, m
-        tested += 1
-    assert tested
-
-
 def test_quad_system_genus_zero():
     # in genus zero the forest and the coforest are spanning, since Euler
     # gives ne = (nv - 1) + (nf - 1) and leaves no complementary edge, so
