@@ -67,6 +67,11 @@ def test_is_homotopy():
     assert w8.is_homotopic(w9)
     assert w8.is_homotopic(w8)
 
+    
+    m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
+    w11 = Walk(m, [10, 3, 4, 12, 1, 0, 9])
+    w12 = Walk(m, [3, 6, 7, 2, 11, 12, 9, 12, 9, 8])
+    assert not w11.is_homotopic(w12)
 
 def test_simplicity():
     r"""
