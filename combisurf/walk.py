@@ -27,43 +27,33 @@ This module introduce one class: :class:`Walk`.
 
 
 from combisurf import OrientedMap, QuadSystem, Geodesic, StarShapedSpace
-from combisurf.word import word_is_factor
+from combisurf.word import word_is_factor, word_string, word_init
 
 class Walk:
 
-    def __init__(self, oriented_map, walk, check=True):
+    def __init__(self, oriented_map, walk, mutable=False, check=True):
         r"""
         Methods:
             _oriented_map: the underlying map
-            _walk: the walk (as a list of half-edges) in oriented_map
+            _walk: the walk (as an array of half-edges) in oriented_map
+            _mutable: whether the walk is mutable or not
         """
 
-        self._oriented_map = oriented_map
-        self._walk = walk
-
+        self._oriented_map = oriented_map.copy(mutable=False)
+        self._walk = word_init(walk)
+        if self._walk == walk:
+            # copy the array if walk is already an array
+            self._walk = walk[:]
         if check:
-            self._check()
+            self._walk = self._oriented_map._check_walk(self._walk)
+        self._mutable = mutable
             
 
     def _check(self):
-        if type(self._oriented_map) != OrientedMap:
-            raise TypeError("The underlying surface must be an OrientedMap.")
-        size = self._oriented_map.num_half_edges()
-        previous = None
-        for elt in self._walk:
-            if elt >= size:
-                raise ValueError(f"edge {elt} does not belong to the oriented map {self._oriented_map}.")
-            elif not previous is None:
-                current = self._oriented_map._ep(previous)
-                current = self._oriented_map._vp[current]
-                while current != self._oriented_map._ep(previous) and current != elt:
-                    current = self._oriented_map._vp[current]
-                if current != elt:
-                    raise ValueError(f"edge {elt} does not follow edge {previous}.")
-            previous = elt
+        self._oriented_map._check_walk(self._walk)
 
     def __repr__(self):
-        return f"Walk on map {self._oriented_map} with edge sequence {self._walk}."
+        return f"Walk({self._oriented_map}, {word_string(self._walk, edge_like=False)})"
     
     def __eq__(self, other):
         return (self._oriented_map == other._oriented_map) and (self._walk == other._walk)
@@ -117,8 +107,8 @@ class Walk:
             raise ValueError("the walks belong to different maps")
 
         m = self._oriented_map
-        m._check_walk(self, closed=True)
-        m._check_walk(other, closed=True)
+        m._check_walk(self._walk, closed=True)
+        m._check_walk(other._walk, closed=True)
         
         if quad_system is None:
             quad_system = QuadSystem(m)
