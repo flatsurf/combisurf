@@ -146,7 +146,7 @@ class Walk:
         if quad_system is None:
             quad_system = QuadSystem(self._oriented_map)
         if edge_to_vertex is None:
-            edge_to_vertex = self._oriented_map.half_edges_to_vertices()
+            edge_to_vertex = self._oriented_map.half_edge_to_vertex()
 
         star = StarShapedSpace(quad_system, edge_to_vertex[self._walk[0]])
         seen_value = {} 
