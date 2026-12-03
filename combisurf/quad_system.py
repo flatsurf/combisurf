@@ -177,6 +177,69 @@ def bracket_removal_at_start(Q, geo, s, positive, length, d):
         turn_add_at_start(s, 2, length)
 
 
+def has_bracket_at_end(s, turn, d):
+    r"""
+    Return the bracket that the turn ``turn`` closes at the end of the turn sequence ``s``, or ``None``.
+
+    The bracket is returned as the pair ``(positive, length)`` of arguments
+    of :func:`bracket_removal`: whether it is `1 2^k 1` or `-1 -2^k -1`, and
+    its number `k` of turns `\pm 2`.
+
+    EXAMPLES::
+
+        sage: from collections import deque
+        sage: from combisurf.quad_system import bracket_at_end
+        sage: bracket_at_end(deque([(3, 1), (1, 1)]), 1, 8)
+        (True, 0)
+        sage: bracket_at_end(deque([(1, 1), (2, 3)]), 1, 8)
+        (True, 3)
+        sage: bracket_at_end(deque([(7, 1), (6, 2)]), 7, 8)
+        (False, 2)
+        sage: bracket_at_end(deque([(7, 1), (6, 2)]), 1, 8) is None
+        True
+    """
+    if turn == 1:
+        one, two, positive = 1, 2, True
+    elif turn == d - 1:
+        one, two, positive = d - 1, d - 2, False
+    else:
+        return None
+    if s and s[-1][0] == one:
+        return positive, 0
+    if len(s) >= 2 and s[-1][0] == two and s[-2][0] == one:
+        return positive, s[-1][1]
+    return None
+
+
+def has_bracket_at_start(s, turn, d):
+    r"""
+    Return the bracket that the turn ``turn`` opens at the beginning of the turn sequence ``s``, or ``None``.
+
+    This is :func:`bracket_at_end` at the other end, see
+    :func:`bracket_removal_left`.
+
+    EXAMPLES::
+
+        sage: from collections import deque
+        sage: from combisurf.quad_system import bracket_at_start
+        sage: bracket_at_start(deque([(2, 3), (1, 1)]), 1, 8)
+        (True, 3)
+        sage: bracket_at_start(deque([(7, 1), (3, 1)]), 7, 8)
+        (False, 0)
+    """
+    if turn == 1:
+        one, two, positive = 1, 2, True
+    elif turn == d - 1:
+        one, two, positive = d - 1, d - 2, False
+    else:
+        return None
+    if s and s[0][0] == one:
+        return positive, 0
+    if len(s) >= 2 and s[0][0] == two and s[1][0] == one:
+        return positive, s[0][1]
+    return None
+
+
 
 class QuadSystem:
 
@@ -445,20 +508,14 @@ class Geodesic:
         else:
             pre = self._geodesic[-1]
             newturn = self._quadsystem.turn(Q._ep(pre), e)
+            bracket = has_bracket_at_end(self._turn_sequence, newturn, d)
             
             if newturn == 0: #spur
                 self._geodesic.pop()
                 turn_remove_at_end(self._turn_sequence)
-            elif len(self._turn_sequence) >= 1 and newturn == 1 and self._turn_sequence[-1][0] == 1: # positive bracket of length one
-                bracket_removal_at_end(Q, self._geodesic, self._turn_sequence, True, 0, d)
-            elif len(self._turn_sequence) >= 2 and newturn == 1 and self._turn_sequence[-1][0] == 2 and self._turn_sequence[-2][0] == 1:
-                # positive bracket of length more than one
-                bracket_removal_at_end(Q, self._geodesic, self._turn_sequence, True, self._turn_sequence[-1][1], d)
-            elif len(self._turn_sequence) >= 1 and newturn == d - 1 and self._turn_sequence[-1][0] == d - 1: # negative bracket of length one
-                bracket_removal_at_end(Q, self._geodesic, self._turn_sequence, False, 0, d)
-            elif len(self._turn_sequence) >= 2 and newturn == d - 1 and self._turn_sequence[-1][0] == d - 2 and self._turn_sequence[-2][0] == d - 1:
-                # negative bracket of length more than one
-                bracket_removal_at_end(Q, self._geodesic, self._turn_sequence, False, self._turn_sequence[-1][1], d)
+            elif not bracket is None:
+                positive, length = bracket
+                bracket_removal_at_end(Q, self._geodesic, self._turn_sequence, positive, length, d)
             else:
                 self._geodesic.append(e)
                 turn_add_at_end(self._turn_sequence, newturn, 1)
@@ -511,20 +568,14 @@ class Geodesic:
         else:
             pre = self._geodesic[0]
             newturn = self._quadsystem.turn(Q._ep(e), pre)
+            bracket = has_bracket_at_start(self._turn_sequence, newturn, d)
             
             if newturn == 0: #spur
                 self._geodesic.popleft()
                 turn_remove_at_start(self._turn_sequence)
-            elif len(self._turn_sequence) >= 1 and newturn == 1 and self._turn_sequence[0][0] == 1: # positive bracket of length one
-                bracket_removal_at_start(Q, self._geodesic, self._turn_sequence, True, 0, d)
-            elif len(self._turn_sequence) >= 2 and newturn == 1 and self._turn_sequence[0][0] == 2 and self._turn_sequence[1][0] == 1:
-                # positive bracket of length more than one
-                bracket_removal_at_start(Q, self._geodesic, self._turn_sequence, True, self._turn_sequence[0][1], d)
-            elif len(self._turn_sequence) >= 1 and newturn == d - 1 and self._turn_sequence[0][0] == d - 1: # negative bracket of length one
-                bracket_removal_at_start(Q, self._geodesic, self._turn_sequence, False, 0, d)
-            elif len(self._turn_sequence) >= 2 and newturn == d - 1 and self._turn_sequence[0][0] == d - 2 and self._turn_sequence[1][0] == d - 1:
-                # negative bracket of length more than one
-                bracket_removal_at_start(Q, self._geodesic, self._turn_sequence, False, self._turn_sequence[0][1], d)
+            elif not bracket is None:
+                positive, length = bracket
+                bracket_removal_at_start(Q, self._geodesic, self._turn_sequence, positive, length, d)
             else:
                 self._geodesic.appendleft(e)
                 turn_add_at_start(self._turn_sequence, newturn, 1)
@@ -564,6 +615,9 @@ class Geodesic:
             if geo:
                 first_turn = self._quadsystem.turn(Q._ep(geo[-1]), geo[0])
 
+        bracket_at_end = has_bracket_at_end(s, first_turn, d)
+        bracket_at_start = has_bracket_at_start(s, first_turn, d)
+
         if first_turn == 1 and len(s) == 1 and s[0][0] == 2: # whole geodesic bracket
             geo.pop()
             geo.popleft()
@@ -588,53 +642,19 @@ class Geodesic:
             s.append((2, s[0][1] - 2))
             s.popleft()
 
-        if first_turn == 1 and len(s) >= 1 and s[-1][0] == 1: # bracket ending at the origin
+        elif not bracket_at_end is None: # bracket ending at the origin
+            positive, length = bracket_at_end
             geo.popleft()
             turn_remove_at_start(s)
-            bracket_removal_at_end(Q, geo, s, True, 0, d)
+            bracket_removal_at_end(Q, geo, s, positive, length, d)
             self.origin_simplification() # there may now be a bracket starting at the origin
 
-        elif first_turn == 1 and len(s) >= 2 and s[-1][0] == 2 and s[-2][0] == 1: # bracket ending at the origin
-            geo.popleft()
-            turn_remove_at_start(s)
-            bracket_removal_at_end(Q, geo, s, True, s[-1][1], d)
+        elif not bracket_at_start is None: # bracket ending at the origin
+            positive, length = bracket_at_start
+            geo.pop()
+            turn_remove_at_end(s)
+            bracket_removal_at_start(Q, geo, s, positive, length, d)
             self.origin_simplification() # there may now be a bracket starting at the origin
-
-        elif first_turn == d - 1 and len(s) >= 1 and s[-1][0] == d - 1: # bracket ending at the origin
-            geo.popleft()
-            turn_remove_at_start(s)
-            bracket_removal_at_end(Q, geo, s, False, 0, d)
-            self.origin_simplification() # there may now be a bracket starting at the origin
-                    
-        elif first_turn == d - 1 and len(s) >= 2 and s[-1][0] == d - 2 and s[-2][0] == d - 1: # bracket ending at the origin
-            geo.popleft()
-            turn_remove_at_start(s)
-            bracket_removal_at_end(Q, geo, s, False, s[-1][1], d)
-            self.origin_simplification()
-
-        elif first_turn == 1 and len(s) >= 1 and s[0][0] == 1: # bracket starting at the origin
-            geo.pop()
-            turn_remove_at_end(s)
-            bracket_removal_at_start(Q, geo, s, True, 0, d)
-            self.origin_simplification()
-
-        elif first_turn == 1 and len(s) >= 2 and s[0][0] == 2 and s[1][0] == 1: # bracket starting at the origin
-            geo.pop()
-            turn_remove_at_end(s)
-            bracket_removal_at_start(Q, geo, s, True, s[0][1], d)
-            self.origin_simplification()
-
-        elif first_turn == d - 1 and len(s) >= 1 and s[0][0] == d - 1: # bracket starting at the origin
-            geo.pop()
-            turn_remove_at_end(s)
-            bracket_removal_at_start(Q, geo, s, False, 0, d)
-            self.origin_simplification()
-                    
-        elif first_turn == d - 1 and len(s) >= 2 and s[0][0] == d - 2 and s[1][0] == d - 1: # bracket starting at the origin
-            geo.pop()
-            turn_remove_at_end(s)
-            bracket_removal_at_start(Q, geo, s, False, s[0][1], d)
-            self.origin_simplification()
 
         elif first_turn == 2 and (len(s) >= 2 or (len(s) == 1 and s[0][0] != 2)): # bracket containing the origin
             while first_turn == 2:
