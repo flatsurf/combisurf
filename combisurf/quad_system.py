@@ -182,20 +182,20 @@ def has_bracket_at_end(s, turn, d):
     Return the bracket that the turn ``turn`` closes at the end of the turn sequence ``s``, or ``None``.
 
     The bracket is returned as the pair ``(positive, length)`` of arguments
-    of :func:`bracket_removal`: whether it is `1 2^k 1` or `-1 -2^k -1`, and
+    of :func:`bracket_removal_at_end`: whether it is `1 2^k 1` or `-1 -2^k -1`, and
     its number `k` of turns `\pm 2`.
 
     EXAMPLES::
 
         sage: from collections import deque
-        sage: from combisurf.quad_system import bracket_at_end
-        sage: bracket_at_end(deque([(3, 1), (1, 1)]), 1, 8)
+        sage: from combisurf.quad_system import has_bracket_at_end
+        sage: has_bracket_at_end(deque([(3, 1), (1, 1)]), 1, 8)
         (True, 0)
-        sage: bracket_at_end(deque([(1, 1), (2, 3)]), 1, 8)
+        sage: has_bracket_at_end(deque([(1, 1), (2, 3)]), 1, 8)
         (True, 3)
-        sage: bracket_at_end(deque([(7, 1), (6, 2)]), 7, 8)
+        sage: has_bracket_at_end(deque([(7, 1), (6, 2)]), 7, 8)
         (False, 2)
-        sage: bracket_at_end(deque([(7, 1), (6, 2)]), 1, 8) is None
+        sage: has_bracket_at_end(deque([(7, 1), (6, 2)]), 1, 8) is None
         True
     """
     if turn == 1:
@@ -215,16 +215,16 @@ def has_bracket_at_start(s, turn, d):
     r"""
     Return the bracket that the turn ``turn`` opens at the beginning of the turn sequence ``s``, or ``None``.
 
-    This is :func:`bracket_at_end` at the other end, see
-    :func:`bracket_removal_left`.
+    This is :func:`has_bracket_at_end` at the other end, see
+    :func:`bracket_removal_at_start`.
 
     EXAMPLES::
 
         sage: from collections import deque
-        sage: from combisurf.quad_system import bracket_at_start
-        sage: bracket_at_start(deque([(2, 3), (1, 1)]), 1, 8)
+        sage: from combisurf.quad_system import has_bracket_at_start
+        sage: has_bracket_at_start(deque([(2, 3), (1, 1)]), 1, 8)
         (True, 3)
-        sage: bracket_at_start(deque([(7, 1), (3, 1)]), 7, 8)
+        sage: has_bracket_at_start(deque([(7, 1), (3, 1)]), 7, 8)
         (False, 0)
     """
     if turn == 1:
