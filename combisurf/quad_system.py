@@ -560,7 +560,8 @@ class Geodesic:
             geo.popleft()
             turn_remove(s)
             turn_remove_left(s)
-            first_turn = self._quadsystem.turn(Q._ep(geo[-1]), geo[0])
+            if geo:
+                first_turn = self._quadsystem.turn(Q._ep(geo[-1]), geo[0])
 
         if first_turn == 1 and len(s) == 1 and s[0][0] == 2: # whole geodesic bracket
             geo.pop()
