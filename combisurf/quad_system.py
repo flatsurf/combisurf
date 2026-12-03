@@ -177,45 +177,6 @@ def bracket_removal_left(Q, geo, s, positive, length, d):
         turn_add_left(s, 2, length)
 
 
-
-def test_KMP(u, v):
-    r"""
-    Test if ``u`` is a subword of ``v`` in ``O(|u|+|v|)``.
-    """
-    if len(u) == 0:
-        return True
-    elif len(v) == 0:
-        return False
-    cnd = 0
-    T = [-1]
-    for i in range(1, len(u)):
-        if u[i] == u[cnd]:
-            T.append(T[cnd])
-        else:
-            T.append(cnd)
-            while cnd>=0 and u[i] != u[cnd]:
-                cnd = T[cnd]
-            cnd += 1
-    j = 0
-    k = 0
-    res = False
-    while j < len(v) and not res:
-        if u[k] == v[j]:
-            j += 1
-            k += 1
-            if k == len(u):
-                res = True
-        else:
-            k = T[k]
-            if k == -1:
-                k += 1
-                j += 1
-    return res
-
-
-
-
-
 class QuadSystem:
 
     r"""

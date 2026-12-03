@@ -27,43 +27,7 @@ This module introduce one class: :class:`Walk`.
 
 
 from combisurf import OrientedMap, QuadSystem, Geodesic, StarShapedSpace
-
-
-def is_subword(u, v):
-    r"""
-    Test if u is a subword of v in O(|u|+|v|).
-    """
-    if len(u) == 0:
-        return True
-    elif len(v) == 0:
-        return False
-    cnd = 0
-    T = [-1]
-    for i in range(1, len(u)):
-        if u[i] == u[cnd]:
-            T.append(u[cnd])
-        else:
-            T.append(cnd)
-            while cnd>=0 and u[i] == u[cnd]:
-                cnd = T[cnd]
-            cnd += 1
-    j = 0
-    k = 0
-    res = False
-    while j < len(v) and not res:
-        if u[k] == v[j]:
-            j += 1
-            k += 1
-            if k == len(u):
-                res = True
-        else:
-            k = T[k]
-            if k == -1:
-                k += 1
-                j += 1
-    return res
-
-
+from combisurf.word import word_is_factor
 
 class Walk:
 
@@ -160,7 +124,7 @@ class Walk:
 
         c = geodesic_self._geodesic.copy()
         c.extend(c)
-        return is_subword(geodesic_other._geodesic, c)
+        return word_is_factor(geodesic_other._geodesic, c)
 
 
     def simplicity(self, edge_to_vertex=None, quad_system=None):
