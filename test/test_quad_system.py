@@ -1,33 +1,6 @@
 import pytest
 
-from test_fold import find_isomorphism, sample_maps
-
-
-def all_isomorphisms(A, B):
-    avp, afp = A.vertex_permutation(copy=False), A.face_permutation(copy=False)
-    bvp, bfp = B.vertex_permutation(copy=False), B.face_permutation(copy=False)
-    AH, BH = list(A.half_edges()), list(B.half_edges())
-    out = []
-    if len(AH) != len(BH):
-        return out
-    for k0 in BH:
-        h0 = AH[0]
-        f = {h0: k0}
-        todo = [h0]
-        ok = True
-        while todo and ok:
-            x = todo.pop()
-            for xx, kk in ((avp[x], bvp[f[x]]), (afp[x], bfp[f[x]]), (x ^ 1, f[x] ^ 1)):
-                if xx in f:
-                    if f[xx] != kk:
-                        ok = False
-                        break
-                else:
-                    f[xx] = kk
-                    todo.append(xx)
-        if ok and len(f) == len(AH) and len(set(f.values())) == len(AH):
-            out.append(f)
-    return out
+from test_fold import sample_maps
 
 
 def degenerate_maps():
@@ -174,7 +147,7 @@ def test_quad_system_relabel():
         assert list(compact.half_edges()) == list(range(2 * compact.num_edges())), m
 
         # the two describe the same quadrangulation
-        assert find_isomorphism(plain, compact) is not None, m
+        assert plain.is_isomorphic(compact), m
 
         # the two projections differ exactly by the compaction, which goes
         # edge by edge and keeps the parity inside each edge
