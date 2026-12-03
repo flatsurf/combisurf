@@ -29,7 +29,7 @@ from collections import deque
 
 
 
-def turn_remove(s):
+def turn_remove_at_end(s):
     r"""
     Remove a turn at the end of s if there is one.
     """
@@ -38,7 +38,7 @@ def turn_remove(s):
         if num > 1:
             s.append((t, num-1))
 
-def turn_remove_left(s):
+def turn_remove_at_start(s):
     r"""
     Remove a turn at the beginning of s if there is one.
     """
@@ -47,7 +47,7 @@ def turn_remove_left(s):
         if num > 1:
             s.appendleft((t, num-1))
 
-def turn_add(s, turn, num):
+def turn_add_at_end(s, turn, num):
     r"""
     Add num turns at the end of s.
     """
@@ -62,7 +62,7 @@ def turn_add(s, turn, num):
         else:
             s.append((turn, num))
 
-def turn_add_left(s, turn, num):
+def turn_add_at_start(s, turn, num):
     r"""
     Add num turns at the beginning of s.
     """
@@ -78,7 +78,7 @@ def turn_add_left(s, turn, num):
             s.appendleft((turn, num))
     
 
-def turn_modif(s, mod, d):
+def turn_modif_at_end(s, mod, d):
     r"""
     Modify the last turn of s by mod.
     """
@@ -90,9 +90,9 @@ def turn_modif(s, mod, d):
         s.append((t, n-1))
         s.append((r, 1))
     else:
-        turn_add(s, r, 1)
+        turn_add_at_end(s, r, 1)
 
-def turn_modif_left(s, mod, d):
+def turn_modif_at_start(s, mod, d):
     r"""
     Modify the first turn of s by mod.
     """
@@ -104,10 +104,10 @@ def turn_modif_left(s, mod, d):
         s.appendleft((t, n-1))
         s.appendleft((r, 1))
     else:
-        turn_add_left(s, r, 1)
+        turn_add_at_start(s, r, 1)
 
 
-def bracket_removal(Q, geo, s, positive, length, d):
+def bracket_removal_at_end(Q, geo, s, positive, length, d):
     r"""
     Remove a bracket of length ``length`` at the end of geo with turn sequence s.
     """
@@ -124,8 +124,8 @@ def bracket_removal(Q, geo, s, positive, length, d):
         s.pop()
         if length != 0:
             s.pop()
-        turn_modif(s, -1, d)
-        turn_add(s, d - 2, length)
+        turn_modif_at_end(s, -1, d)
+        turn_add_at_end(s, d - 2, length)
     else:
         l=deque([])
         for i in range(length + 1, 0, -1):
@@ -138,11 +138,11 @@ def bracket_removal(Q, geo, s, positive, length, d):
         s.pop()
         if length != 0:
             s.pop()
-        turn_modif(s, 1, d)
-        turn_add(s, 2, length)
+        turn_modif_at_end(s, 1, d)
+        turn_add_at_end(s, 2, length)
 
 
-def bracket_removal_left(Q, geo, s, positive, length, d):
+def bracket_removal_at_start(Q, geo, s, positive, length, d):
     r"""
     Remove a bracket of length ``length`` at the beginning of geo with turn sequence s.
     """
@@ -159,8 +159,8 @@ def bracket_removal_left(Q, geo, s, positive, length, d):
         s.popleft()
         if length != 0:
             s.popleft()
-        turn_modif_left(s, -1, d)
-        turn_add_left(s, d - 2, length)
+        turn_modif_at_start(s, -1, d)
+        turn_add_at_start(s, d - 2, length)
     else:
         l=deque([])
         for i in range(length + 1):
@@ -173,8 +173,9 @@ def bracket_removal_left(Q, geo, s, positive, length, d):
         s.popleft()
         if length != 0:
             s.popleft()
-        turn_modif_left(s, 1, d)
-        turn_add_left(s, 2, length)
+        turn_modif_at_start(s, 1, d)
+        turn_add_at_start(s, 2, length)
+
 
 
 class QuadSystem:
@@ -312,7 +313,7 @@ class Geodesic:
             h0 = geo[0]
             for index in range(1, len(geo)):
                 h1 = geo[index]
-                turn_add(self._turn_sequence, Q.turn(Q._quad._ep(h0), h1), 1)
+                turn_add_at_end(self._turn_sequence, Q.turn(Q._quad._ep(h0), h1), 1)
                 h0 = h1
         else:
             if check:
@@ -447,20 +448,20 @@ class Geodesic:
             
             if newturn == 0: #spur
                 self._geodesic.pop()
-                turn_remove(self._turn_sequence)
+                turn_remove_at_end(self._turn_sequence)
             elif len(self._turn_sequence) >= 1 and newturn == 1 and self._turn_sequence[-1][0] == 1: # positive bracket of length one
-                bracket_removal(Q, self._geodesic, self._turn_sequence, True, 0, d)
+                bracket_removal_at_end(Q, self._geodesic, self._turn_sequence, True, 0, d)
             elif len(self._turn_sequence) >= 2 and newturn == 1 and self._turn_sequence[-1][0] == 2 and self._turn_sequence[-2][0] == 1:
                 # positive bracket of length more than one
-                bracket_removal(Q, self._geodesic, self._turn_sequence, True, self._turn_sequence[-1][1], d)
+                bracket_removal_at_end(Q, self._geodesic, self._turn_sequence, True, self._turn_sequence[-1][1], d)
             elif len(self._turn_sequence) >= 1 and newturn == d - 1 and self._turn_sequence[-1][0] == d - 1: # negative bracket of length one
-                bracket_removal(Q, self._geodesic, self._turn_sequence, False, 0, d)
+                bracket_removal_at_end(Q, self._geodesic, self._turn_sequence, False, 0, d)
             elif len(self._turn_sequence) >= 2 and newturn == d - 1 and self._turn_sequence[-1][0] == d - 2 and self._turn_sequence[-2][0] == d - 1:
                 # negative bracket of length more than one
-                bracket_removal(Q, self._geodesic, self._turn_sequence, False, self._turn_sequence[-1][1], d)
+                bracket_removal_at_end(Q, self._geodesic, self._turn_sequence, False, self._turn_sequence[-1][1], d)
             else:
                 self._geodesic.append(e)
-                turn_add(self._turn_sequence, newturn, 1)
+                turn_add_at_end(self._turn_sequence, newturn, 1)
 
 
     def add_edge_left(self, e):
@@ -513,20 +514,20 @@ class Geodesic:
             
             if newturn == 0: #spur
                 self._geodesic.popleft()
-                turn_remove_left(self._turn_sequence)
+                turn_remove_at_start(self._turn_sequence)
             elif len(self._turn_sequence) >= 1 and newturn == 1 and self._turn_sequence[0][0] == 1: # positive bracket of length one
-                bracket_removal_left(Q, self._geodesic, self._turn_sequence, True, 0, d)
+                bracket_removal_at_start(Q, self._geodesic, self._turn_sequence, True, 0, d)
             elif len(self._turn_sequence) >= 2 and newturn == 1 and self._turn_sequence[0][0] == 2 and self._turn_sequence[1][0] == 1:
                 # positive bracket of length more than one
-                bracket_removal_left(Q, self._geodesic, self._turn_sequence, True, self._turn_sequence[0][1], d)
+                bracket_removal_at_start(Q, self._geodesic, self._turn_sequence, True, self._turn_sequence[0][1], d)
             elif len(self._turn_sequence) >= 1 and newturn == d - 1 and self._turn_sequence[0][0] == d - 1: # negative bracket of length one
-                bracket_removal_left(Q, self._geodesic, self._turn_sequence, False, 0, d)
+                bracket_removal_at_start(Q, self._geodesic, self._turn_sequence, False, 0, d)
             elif len(self._turn_sequence) >= 2 and newturn == d - 1 and self._turn_sequence[0][0] == d - 2 and self._turn_sequence[1][0] == d - 1:
                 # negative bracket of length more than one
-                bracket_removal_left(Q, self._geodesic, self._turn_sequence, False, self._turn_sequence[0][1], d)
+                bracket_removal_at_start(Q, self._geodesic, self._turn_sequence, False, self._turn_sequence[0][1], d)
             else:
                 self._geodesic.appendleft(e)
-                turn_add_left(self._turn_sequence, newturn, 1)
+                turn_add_at_start(self._turn_sequence, newturn, 1)
 
 
     def origin_simplification(self):
@@ -558,8 +559,8 @@ class Geodesic:
         while first_turn == 0 and geo: #spur
             geo.pop()
             geo.popleft()
-            turn_remove(s)
-            turn_remove_left(s)
+            turn_remove_at_end(s)
+            turn_remove_at_start(s)
             if geo:
                 first_turn = self._quadsystem.turn(Q._ep(geo[-1]), geo[0])
 
@@ -589,50 +590,50 @@ class Geodesic:
 
         if first_turn == 1 and len(s) >= 1 and s[-1][0] == 1: # bracket ending at the origin
             geo.popleft()
-            turn_remove_left(s)
-            bracket_removal(Q, geo, s, True, 0, d)
+            turn_remove_at_start(s)
+            bracket_removal_at_end(Q, geo, s, True, 0, d)
             self.origin_simplification() # there may now be a bracket starting at the origin
 
         elif first_turn == 1 and len(s) >= 2 and s[-1][0] == 2 and s[-2][0] == 1: # bracket ending at the origin
             geo.popleft()
-            turn_remove_left(s)
-            bracket_removal(Q, geo, s, True, s[-1][1], d)
+            turn_remove_at_start(s)
+            bracket_removal_at_end(Q, geo, s, True, s[-1][1], d)
             self.origin_simplification() # there may now be a bracket starting at the origin
 
         elif first_turn == d - 1 and len(s) >= 1 and s[-1][0] == d - 1: # bracket ending at the origin
             geo.popleft()
-            turn_remove_left(s)
-            bracket_removal(Q, geo, s, False, 0, d)
+            turn_remove_at_start(s)
+            bracket_removal_at_end(Q, geo, s, False, 0, d)
             self.origin_simplification() # there may now be a bracket starting at the origin
                     
         elif first_turn == d - 1 and len(s) >= 2 and s[-1][0] == d - 2 and s[-2][0] == d - 1: # bracket ending at the origin
             geo.popleft()
-            turn_remove_left(s)
-            bracket_removal(Q, geo, s, False, s[-1][1], d)
+            turn_remove_at_start(s)
+            bracket_removal_at_end(Q, geo, s, False, s[-1][1], d)
             self.origin_simplification()
 
         elif first_turn == 1 and len(s) >= 1 and s[0][0] == 1: # bracket starting at the origin
             geo.pop()
-            turn_remove(s)
-            bracket_removal_left(Q, geo, s, True, 0, d)
+            turn_remove_at_end(s)
+            bracket_removal_at_start(Q, geo, s, True, 0, d)
             self.origin_simplification()
 
         elif first_turn == 1 and len(s) >= 2 and s[0][0] == 2 and s[1][0] == 1: # bracket starting at the origin
             geo.pop()
-            turn_remove(s)
-            bracket_removal_left(Q, geo, s, True, s[0][1], d)
+            turn_remove_at_end(s)
+            bracket_removal_at_start(Q, geo, s, True, s[0][1], d)
             self.origin_simplification()
 
         elif first_turn == d - 1 and len(s) >= 1 and s[0][0] == d - 1: # bracket starting at the origin
             geo.pop()
-            turn_remove(s)
-            bracket_removal_left(Q, geo, s, False, 0, d)
+            turn_remove_at_end(s)
+            bracket_removal_at_start(Q, geo, s, False, 0, d)
             self.origin_simplification()
                     
         elif first_turn == d - 1 and len(s) >= 2 and s[0][0] == d - 2 and s[1][0] == d - 1: # bracket starting at the origin
             geo.pop()
-            turn_remove(s)
-            bracket_removal_left(Q, geo, s, False, s[0][1], d)
+            turn_remove_at_end(s)
+            bracket_removal_at_start(Q, geo, s, False, s[0][1], d)
             self.origin_simplification()
 
         elif first_turn == 2 and (len(s) >= 2 or (len(s) == 1 and s[0][0] != 2)): # bracket containing the origin
@@ -641,7 +642,7 @@ class Geodesic:
                 (t, n) = s.popleft()
                 if n != 1:
                     s.appendleft((t, n - 1))
-                turn_add(s, 2, 1)
+                turn_add_at_end(s, 2, 1)
                 first_turn = t
             if first_turn == 1:
                 self.origin_simplification() # the bracket now starts at the origin so we can recursively call origin_simplification
@@ -652,7 +653,7 @@ class Geodesic:
                 (t, n) = s.popleft()
                 if n != 1:
                     s.appendleft((t, n - 1))
-                turn_add(s, d-2, 1)
+                turn_add_at_end(s, d-2, 1)
                 first_turn = t
             if first_turn == d - 1:
                 self.origin_simplification() # the bracket now starts at the origin so we can recursively call origin_simplification
@@ -734,9 +735,9 @@ class Geodesic:
                         (t3, n3) = s.pop()
                         if t3 == 3:
                             first_turn = d - 3
-                            turn_add(s, d - 2, n2)
-                            turn_add(s, d - 1, 1)
-                            turn_add(s, d - 2, n1)
+                            turn_add_at_end(s, d - 2, n2)
+                            turn_add_at_end(s, d - 1, 1)
+                            turn_add_at_end(s, d - 2, n1)
                             l = deque([])
                             e = geo[0]
                             e1 = Q._ep(e)
@@ -754,13 +755,13 @@ class Geodesic:
                             geo.clear()
                             geo.extend(l)
                         else:
-                            turn_add(s, d - 2, n2 - 1)
+                            turn_add_at_end(s, d - 2, n2 - 1)
                             if n2 != 0:
-                                turn_add(s, d - 1, 1)
-                            turn_add(s, t3 - 2, 1)
+                                turn_add_at_end(s, d - 1, 1)
+                            turn_add_at_end(s, t3 - 2, 1)
                             if n1 != 0:
-                                turn_add(s, d - 1, 1)
-                            turn_add(s, d - 2, n1 - 1)
+                                turn_add_at_end(s, d - 1, 1)
+                            turn_add_at_end(s, d - 2, n1 - 1)
                             l = deque([])
                             e = geo[0]
                             e1 = Q._ep(e)
@@ -780,14 +781,14 @@ class Geodesic:
                             geo.extend(l)
                             
                     else: # general L
-                        turn_modif(s, -1, d)
+                        turn_modif_at_end(s, -1, d)
                         if n1 != 0:
-                            turn_add(s, d - 1, 1)
-                            turn_add(s, d - 2, n1 - 1)
-                        turn_modif_left(s, -1, d)
+                            turn_add_at_end(s, d - 1, 1)
+                            turn_add_at_end(s, d - 2, n1 - 1)
+                        turn_modif_at_start(s, -1, d)
                         if n2 != 0:
-                            turn_add_left(s, d - 1, 1)
-                            turn_add_left(s, d - 2, n2 - 1)
+                            turn_add_at_start(s, d - 1, 1)
+                            turn_add_at_start(s, d - 2, n2 - 1)
                         l = deque()
                         e = geo.popleft()
                         e1 = Q._ep(e)
@@ -807,7 +808,7 @@ class Geodesic:
                         l.appendleft(fp[e1])
                         geo.extend(l)
                 geo.rotate()
-                turn_add_left(s, first_turn, 1)
+                turn_add_at_start(s, first_turn, 1)
                 (t1, n1) = s.pop()
                 first_turn = t1
                 if n1 != 1:
@@ -857,7 +858,7 @@ class LazyGeodesic:
             h0 = geo[0]
             for index in range(1, len(geo)):
                 h1 = geo[index]
-                turn_add(self._turn_sequence, Q.turn(Q._quad._ep(h0), h1), 1)
+                turn_add_at_end(self._turn_sequence, Q.turn(Q._quad._ep(h0), h1), 1)
                 h0 = h1
         else:
             if check:
@@ -937,29 +938,29 @@ class LazyGeodesic:
                 self._last = Q._ep(cur)
             elif len(self._turn_sequence) >= 1 and newturn == 1 and self._turn_sequence[-1][0] == 1: # positive bracket of length one
                 self._turn_sequence.pop()
-                turn_modif(self._turn_sequence, -1, d)
+                turn_modif_at_end(self._turn_sequence, -1, d)
                 self._last = Q.previous_in_face(Q._ep(e))
             elif len(self._turn_sequence) >= 2 and newturn == 1 and self._turn_sequence[-1][0] == 2 and self._turn_sequence[-2][0] == 1:
                 # positive bracket of length more than one
                 _, n = self._turn_sequence.pop()
                 self._turn_sequence.pop()
-                turn_modif(self._turn_sequence, -1, d)
-                turn_add(self._turn_sequence, d - 2, n)
+                turn_modif_at_end(self._turn_sequence, -1, d)
+                turn_add_at_end(self._turn_sequence, d - 2, n)
                 self._last = Q.previous_in_face(Q._ep(e))
             elif len(self._turn_sequence) >= 1 and newturn == d - 1 and self._turn_sequence[-1][0] == d - 1: # negative bracket of length one
                 self._turn_sequence.pop()
-                turn_modif(self._turn_sequence, 1, d)
+                turn_modif_at_end(self._turn_sequence, 1, d)
                 self._last = Q._ep(fp[e])
             elif len(self._turn_sequence) >= 2 and newturn == d - 1 and self._turn_sequence[-1][0] == d - 2 and self._turn_sequence[-2][0] == d - 1:
                 # negative bracket of length more than one
                 _, n = self._turn_sequence.pop()
                 self._turn_sequence.pop()
-                turn_modif(self._turn_sequence, 1, d)
-                turn_add(self._turn_sequence, 2, n)
+                turn_modif_at_end(self._turn_sequence, 1, d)
+                turn_add_at_end(self._turn_sequence, 2, n)
                 self._last = Q._ep(fp[e])
             else:
                 self._last = e
-                turn_add(self._turn_sequence, newturn, 1)
+                turn_add_at_end(self._turn_sequence, newturn, 1)
 
 
     def add_edge_left(self, e):
@@ -999,29 +1000,29 @@ class LazyGeodesic:
                 self._first = cur
             elif len(self._turn_sequence) >= 1 and newturn == 1 and self._turn_sequence[0][0] == 1: # positive bracket of length one
                 self._turn_sequence.popleft()
-                turn_modif_left(self._turn_sequence, -1, d)
+                turn_modif_at_start(self._turn_sequence, -1, d)
                 self._first = Q.previous_at_vertex(e)
             elif len(self._turn_sequence) >= 2 and newturn == 1 and self._turn_sequence[0][0] == 2 and self._turn_sequence[1][0] == 1:
                 # positive bracket of length more than one
                 _, n = self._turn_sequence.popleft()
                 self._turn_sequence.popleft()
-                turn_modif_left(self._turn_sequence, -1, d)
-                turn_add_left(self._turn_sequence, d - 2, n)
+                turn_modif_at_start(self._turn_sequence, -1, d)
+                turn_add_at_start(self._turn_sequence, d - 2, n)
                 self._first = Q.previous_at_vertex(e)
             elif len(self._turn_sequence) >= 1 and newturn == d - 1 and self._turn_sequence[0][0] == d - 1: # negative bracket of length one
                 self._turn_sequence.popleft()
-                turn_modif_left(self._turn_sequence, 1, d)
+                turn_modif_at_start(self._turn_sequence, 1, d)
                 self._first = vp[e]
             elif len(self._turn_sequence) >= 2 and newturn == d - 1 and self._turn_sequence[0][0] == d - 2 and self._turn_sequence[1][0] == d - 1:
                 # negative bracket of length more than one
                 _, n = self._turn_sequence.popleft()
                 self._turn_sequence.popleft()
-                turn_modif_left(self._turn_sequence, 1, d)
-                turn_add_left(self._turn_sequence, 2, n)
+                turn_modif_at_start(self._turn_sequence, 1, d)
+                turn_add_at_start(self._turn_sequence, 2, n)
                 self._first = vp[e]
             else:
                 self._first = e
-                turn_add_left(self._turn_sequence, newturn, 1)
+                turn_add_at_start(self._turn_sequence, newturn, 1)
 
 
 class StarShapedSpace:
