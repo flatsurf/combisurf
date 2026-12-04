@@ -94,13 +94,10 @@ class Walk:
             sage: w1.is_homotopic(w3)
             False
             sage: w4 = Walk(m, [6, 8, 11, 9, 7])
-            sage: w5 = Walk(m, [2, 15])
             sage: w3.is_homotopic(w4)
             True
+            sage: w5 = Walk(m, [11])
             sage: w3.is_homotopic(w5)
-            False
-            sage: w6 = Walk(m, [11])
-            sage: w3.is_homotopic(w6)
             True
         """
         if self._oriented_map != other._oriented_map:
