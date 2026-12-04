@@ -268,9 +268,9 @@ class QuadSystem:
             if m.has_folded_edge():
                 raise NotImplementedError
             if m.genus() == 0:
-                raise ValueError("Cannot look for homotopy in genus 0")
+                raise ValueError("cannot look for homotopy in genus 0")
             elif m.genus() == 1:
-                raise ValueError("Quad systems and homotopy are not effective in genus 1")
+                raise ValueError("quad systems are not effective in genus 1")
             # TODO: we should check that forest and coforest are both forest and coforest if provided.
         
         if m.is_mutable():
@@ -295,7 +295,7 @@ class QuadSystem:
     def _check(self):
         self._origin_map._check()
         if self._genus < 2:
-            raise ValueError("Too low genus for a quad system")
+            raise ValueError(f"quad system {self} has genus {self._genus} but it should be at least 2")
         self._quad._check()
 
     def __eq__(self, other):
@@ -311,7 +311,7 @@ class QuadSystem:
         l1 = self._turn[h1]
         l2 = self._turn[h2]
         if l1 // (4 * self._genus) != l2 // (4 * self._genus):
-            raise ValueError("The two half_edges do not belong to the same vertex")
+            raise ValueError(f"the two half_edges {h1} and {h2} do not belong to the same vertex")
         nl1 = l1 % (4 * self._genus)
         nl2 = l2 % (4 * self._genus)
         if nl1 <= nl2:
@@ -392,7 +392,7 @@ class Geodesic:
         """
 
         if len(self._geodesic) == 0 and len(self._turn_sequence) != 0:
-            raise ValueError("Empty geodesic with non empty turn sequence.")
+            raise ValueError(f"geodesic {self} is empty but has a non empty turn sequence")
         elif len(self._geodesic) == 0 and len(self._turn_sequence) == 0:
             return
         else:
@@ -400,16 +400,16 @@ class Geodesic:
             for elt in self._turn_sequence:
                 length += elt[1]
             if length != len(self._geodesic):
-                raise ValueError("The length of the turn sequence does not correspond to the length of the geodesic.")
+                raise ValueError("the length of the turn sequence does not correspond to the length of the geodesic")
 
             cur_turn = 0
             cur_in_turn = 0
             for i in range(len(self._geodesic)-1):
                 real_turn = self._quadsystem.turn(self._quadsystem._quad._ep(self._geodesic[i]), self._geodesic[i+1])
                 if real_turn == 0:
-                    raise ValueError("Cannot have a geodesic path with a spur.")
+                    raise ValueError(f"geodesic {self} has a spur after {self._geodesic[i]}")
                 if real_turn != self._turn_sequence[cur_turn][0]:
-                    raise ValueError(f"The turn between {self._geodesic[i]} and {self._geodesic[i+1]} does not match the turn in the turn sequence.")
+                    raise ValueError(f"the turn between {self._geodesic[i]} and {self._geodesic[i+1]} does not match the turn in the turn sequence")
                 else:
                     cur_in_turn += 1
                     if cur_in_turn == self._turn_sequence[cur_turn][1]:
@@ -750,7 +750,7 @@ class Geodesic:
                         first_turn = d - 1
                         
                     if len(s) == 0: # whole path bracket. Should have been cleared at origin_simplification
-                        raise ValueError("The path was not geodesic")
+                        raise ValueError("the path was not geodesic")
                     elif len(s) == 1 and s[0][1] == 1: # whole geodesic is a L
                         (t3, n3) = s.pop()
                         if t3 == 3:
@@ -1097,7 +1097,7 @@ class StarShapedSpace:
         Test whether the star shaped space contains the edge ``edge`` at vertex ``vertex``.
         """
         if vertex >= len(self._vertices):
-            raise ValueError(f"There is no vertex {vertex} in the StarShapedSpace.")
+            raise ValueError(f"there is no vertex {vertex} in {self}")
         result = False
         for elt in self._outedges[vertex]:
             if elt[0] == edge:
@@ -1115,7 +1115,7 @@ class StarShapedSpace:
         for elt in self._inedges[vertex]:
             if elt == edge:
                 return self._inedges[vertex][elt]
-        raise ValueError("There is no such edge")
+        raise ValueError(f"there is no edge {edge} in {self}")
 
         
     def _rotate(self, vertex, edge, turn):
@@ -1125,7 +1125,7 @@ class StarShapedSpace:
         if self.contains_edge(vertex, edge):
             return self._rotate_list[edge][turn]
         else:
-            raise ValueError("There is no such edge")
+            raise ValueError(f"there is no edge {edge} in {self}")
 
     def turn(self, vertex, edge):
         r"""
