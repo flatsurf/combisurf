@@ -285,7 +285,7 @@ def test_insert_edge_contract_edge():
             mm._check()
             assert mm.num_edges() == m.num_edges() - 1
 
-    m = OrientedMap("", "", mutable=True)
+   m = OrientedMap("", "", mutable=True)
 
     m.insert_edge(-1, -1)
     m._check()
@@ -298,19 +298,22 @@ def test_insert_edge_contract_edge():
     m.insert_edge(0, -1)
     m.insert_edge(-1, 2)
     m._check()
-    assert m == OrientedMap("(0)(~0,~2,2)(1,3,~3,~1)", "(0,2,~0)(1,~3)(~1)(~2)(3)")
+    assert m == OrientedMap("(0,2,~2)(~0)(1,~1,~3,3)", "(0,~0,~2)(1)(~1,3)(2)(~3)")
 
     m.insert_edge(0, 6)
     m._check()
-    assert m == OrientedMap("(0)(~0,~2,2,~4,~3,~1,1,3,4)", "(0,4,2,~0)(1,~3)(~1)(~2)(3,~4)")
+    assert m == OrientedMap("(0,2,~2,4,3,1,~1,~3,~4)(~0)", "(0,~0,~4,~2)(1)(~1,3)(2)(~3,4)")
+
+    m.contract_edge(4)
+    assert m == OrientedMap("(0,2,~2)(~0)(1,~1,~3,3)", "(0,~0,~2)(1)(~1,3)(2)(~3)")
 
     m.contract_edge(2)
     m._check()
-    assert m == OrientedMap("(0)(~0,~4,~3,~1,1,3,4)", "(0,4,~0)(1,~3)(~1)(3,~4)")
+    assert m == OrientedMap("(0)(~0)(1,~1,~3,3)", "(0,~0)(1)(~1,3)(~3)")
 
     m.contract_edge(0)
     m._check()
-    assert m == OrientedMap("(1,3,4,~4,~3,~1)", "(1,~3)(~1)(3,~4)(4)")
+    assert m == OrientedMap("(1,~1,~3,3)", "(1)(~1,3)(~3)")
 
 
 def test_add_edge_delete_edge():
