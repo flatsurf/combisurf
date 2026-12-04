@@ -285,7 +285,7 @@ def test_insert_edge_contract_edge():
             mm._check()
             assert mm.num_edges() == m.num_edges() - 1
 
-   m = OrientedMap("", "", mutable=True)
+    m = OrientedMap("", "", mutable=True)
 
     m.insert_edge(-1, -1)
     m._check()
