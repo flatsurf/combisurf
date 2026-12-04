@@ -120,7 +120,9 @@ class Walk:
 
         c = geodesic_self._geodesic.copy()
         c.extend(c)
-        return word_is_factor(geodesic_other._geodesic, c)
+        c = word_init(list(c))
+        factor = word_init(list(geodesic_other._geodesic))
+        return word_is_factor(factor, c)
 
 
     def simplicity(self, edge_to_vertex=None, quad_system=None):
