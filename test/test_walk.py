@@ -13,11 +13,11 @@ def test_constructor():
     Walk(m, [18, 20, 21])
     Walk(m, [13, 7, 2, 18])
 
-    with pytest.raises(ValueError, match="""edge 22 does not belong to the oriented map OrientedMap("(0,1,2,3)(~0,6,7,~3,4,5)(~1,~2,~5,9,~8)(~4,~6,10,~10,~9)(~7,8)", "(0,5,~2,1,~8,~7,6,~4,~3,2,~1)(~0,3,7,8,9,~10,~6)(4,~9,~5)(10)")."""):
+    with pytest.raises(ValueError, match="invalid walk [15, 22]: half-edge number out of range (=22) at position 1"):
         Walk(m, [15, 22])
-    with pytest.raises(ValueError, match="edge 3 does not follow edge 0."):
+    with pytest.raises(ValueError, match="invalid walk [0, 3]: 0 at position 0 ends at vertex 1 but 3 at position 1 starts at vertex 2"):
         Walk(m, [0, 3])
-    with pytest.raises(ValueError, match="edge 20 does not follow edge 10."):
+    with pytest.raises(ValueError, match="invalid walk [11, 14, 15, 10, 20, 13, 7]: 10 at position 3 ends at vertex 2 but 20 at position 4 starts at vertex 3"):
         Walk(m, [11, 14, 15, 10, 20, 13, 7])
 
 

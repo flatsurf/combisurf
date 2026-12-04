@@ -137,7 +137,7 @@ class Walk:
         if edge_to_vertex is None:
             edge_to_vertex = self._oriented_map.half_edge_to_vertex()
 
-        star = StarShapedSpace(quad_system, quad_system._quad.half_edge_to_vertex()[quad_system._proj[self._walk[0]][0]])
+        star = StarShapedSpace(quad_system, 0) # quad_system._proj()[e] always starts on vertex 0
         seen_value = {} 
         previous_vertex = 0
         first_values = (0, edge_to_vertex[self._walk[0]])

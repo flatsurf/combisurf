@@ -1115,7 +1115,7 @@ class StarShapedSpace:
         for elt in self._inedges[vertex]:
             if elt == edge:
                 return self._inedges[vertex][elt]
-        raise ValueError(f"there is no edge {edge} in {self.__name__}")
+        raise ValueError(f"there is no edge {edge} in the StarShapedSpace")
 
         
     def _rotate(self, vertex, edge, turn):
@@ -1125,7 +1125,7 @@ class StarShapedSpace:
         if self.contains_edge(vertex, edge):
             return self._rotate_list[edge][turn]
         else:
-            raise ValueError(f"there is no edge {edge} in {self.__name__}")
+            raise ValueError(f"there is no edge {edge} in the StarShapedSpace")
 
     def turn(self, vertex, edge):
         r"""
