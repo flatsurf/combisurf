@@ -3157,7 +3157,7 @@ class OrientedMap:
         r"""
         Contract the edge ``e``.
 
-        Inverse operation of :meth:`split_vertex` except that here we allow
+        Inverse operation of :meth:`insert_edge` except that here we allow
         vertices of degree one.
 
         EXAMPLES::
@@ -3562,24 +3562,26 @@ class OrientedMap:
 
     def insert_edge(self, h0=-1, h1=-1, e=None, check=2):
         r"""
-        Add an edge.
+        Insert an edge from the corner before h1 to the corner before h0. If both h0 and h1 are at the same vertex then this vertex is split into two vertices.
 
         This operation is the inverse of :meth:`contract_edge` and dual to
-        :meth:`add_edge`. See also :meth:`delete_edge`.
+        :meth:`add_edge`:
+        M.insert_edge(h0,h1).dual() == M.dual().add_edge(h0,h1)
+        See also :meth:`delete_edge`.
 
         EXAMPLES::
 
             sage: from combisurf import OrientedMap
-            sage: m = OrientedMap(fp="(0,1,~0,~1)", mutable=True)
-            sage: m.insert_edge(0, 1)
-            sage: m
-            OrientedMap("(0,1,~2)(~0,~1,2)", "(0,2,1,~0,~2,~1)")
+            sage: m =OrientedMap(vp="(0,1,2)(~0)(~1)(~2)", mutable=True)
+            sage: m.insert_edge(0, 2)
+            sage: m           
+            OrientedMap("(0,~3)(~0)(1,2,3)(~1)(~2)", "(0,~0,~3,2,~2,1,~1,3)")
 
-            sage: G = OrientedMap(vp = [[0, 2], [1, 4], [3, 5]], mutable=True)
-            sage: G_dual = G.dual()
-            sage: G.add_edge(0, 4)
-            sage: G_dual.insert_edge(0, 4)
-            sage: G_dual == G.dual()
+            sage: M = OrientedMap(vp="(0,1,2)(~0)(~1)(~2)", mutable=True)
+            sage: M_dual = M.dual()
+            sage: M.insert_edge(0, 2)
+            sage: M_dual.add_edge(0, 2)
+            sage: M_dual == M.dual()
             True
 
         """
@@ -3627,45 +3629,55 @@ class OrientedMap:
                     fp[2 * e + 1] = 2 * e
             else:
                 # loop attached after h1
-                fp[2 * e] = 2 * e
-                fp[2 * e + 1] = fp[h1]
-                fp[h1] = 2 * e + 1
+                h1_vp_prev = self.previous_at_vertex(h1)
 
-                vp[2 * e + 1] = self._ep(h1)
-                vp[2 * e] = 2 * e + 1
-                vp[fp[2 * e + 1]] = 2 * e
+                fp[2 * e + 1] = 2 * e + 1
+                fp[2 * e] = h1_vp_prev
+                fp[self._ep(h1)] = 2 * e
+
+                vp[2 * e + 1] = 2 * e
+                vp[2 * e] = h1
+                vp[h1_vp_prev] = 2 * e + 1
 
         elif h1 < 0:
             # loop attached after h0
-            fp[2 * e + 1] = 2 * e + 1
-            fp[2 * e] = fp[h0]
-            fp[h0] = 2 * e
+            h0_vp_prev = self.previous_at_vertex(h0)
 
-            vp[2 * e] = self._ep(h0)
-            vp[2 * e + 1] = 2 * e
-            vp[fp[2 * e]] = 2 * e + 1
+            fp[2 * e] = 2 * e
+            fp[2 * e + 1] = h0_vp_prev
+            fp[self._ep(h0)] = 2 * e + 1
+
+            vp[2 * e] = 2 * e + 1
+            vp[2 * e + 1] = h0
+            vp[h0_vp_prev] = 2 * e
 
         elif h0 == h1:
             # insert an edge with a vertex after h0
-            fp[2 * e] = 2 * e + 1
-            fp[2 * e + 1] = fp[h0]
-            fp[h0] = 2 * e
+            h0_vp_prev = self.previous_at_vertex(h0)
 
-            vp[fp[2 * e + 1]] = 2 * e
-            vp[2 * e] = self._ep(h0)
-            vp[2 * e + 1] = 2 * e + 1
+            fp[2 * e + 1] = 2 * e
+            fp[2 * e] = h0_vp_prev
+            fp[self._ep(h0)] = 2 * e + 1
+
+            vp[h0_vp_prev] = 2 * e + 1
+            vp[2 * e + 1] = h0
+            vp[2 * e] = 2 * e
 
         else:
             # insert an edge between h0 and h1
-            fp[2 * e + 1] = fp[h1]
-            fp[2 * e] = fp[h0]
-            fp[h0] = 2 * e
-            fp[h1] = 2 * e + 1
+            h0_vp_prev = self.previous_at_vertex(h0)
+            h1_vp_prev = self.previous_at_vertex(h1)
 
-            vp[2 * e] = self._ep(h0)
-            vp[2 * e + 1] = self._ep(h1)
-            vp[fp[2 * e + 1]] = 2 * e
-            vp[fp[2 * e]] = 2 * e + 1
+            fp[2 * e + 1] = h0_vp_prev
+            fp[2 * e] = h1_vp_prev
+            fp[self._ep(h0)] = 2 * e + 1
+            fp[self._ep(h1)] = 2 * e
+
+            vp[2 * e + 1] = h0
+            vp[2 * e] = h1
+            vp[h0_vp_prev] = 2 * e
+            vp[h1_vp_prev] = 2 * e + 1 
+            
 
     def reverse_orientation(self, e, check=True):
         r"""
