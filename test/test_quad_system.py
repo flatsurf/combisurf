@@ -376,7 +376,7 @@ def test_star_shaped_space():
     assert s0.contains_edge(1, 9)
     assert not s0.contains_edge(1, 11)
     assert not s0.contains_edge(3, 8)
-    with pytest.raises(ValueError, match="There is no vertex 4 in the StarShapedSpace."):
+    with pytest.raises(ValueError, match="there is no vertex 4 in s0"):
         s0.contains_edge(4, 3)
 
     assert s0.insert_edge(1, 13) == 4
