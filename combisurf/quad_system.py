@@ -1069,7 +1069,7 @@ class StarShapedSpace:
         self._rotate_list = Q.rotate_list() 
 
     
-    def add_vertex(self, vertex):
+    def _add_vertex(self, vertex):
         r"""
         Add a vertex to the star shaped space with no edges. Return the index of this vertex.
         """
@@ -1080,7 +1080,7 @@ class StarShapedSpace:
         return len(self._vertices) - 1
 
     
-    def add_edge(self, vertex1, vertex2, edge):
+    def _add_edge(self, vertex1, vertex2, edge):
         r"""
         Add an edge from vertex1 to vertex2 that project to ``edge``.
         """
@@ -1118,7 +1118,7 @@ class StarShapedSpace:
         raise ValueError("There is no such edge")
 
         
-    def rotate(self, vertex, edge, turn):
+    def _rotate(self, vertex, edge, turn):
         r"""
         Rotate around ``vertex`` starting from ``edge`` and starting from ``edge``.
         """
@@ -1149,17 +1149,18 @@ class StarShapedSpace:
         r"""
         Insert an edge in the star shaped space and add vertices and edges to maintain it star shaped.
         """
+        #There is already a function insert_edge in oriented map. Choose another name.
         if self.contains_edge(vertex, edge):
             return self.opposite_vertex(vertex, edge)
         turn, out_edge = self.turn(vertex, edge)
         opposite_edge = self._quadsystem._quad._ep(edge)
-        new_vertex = self.add_vertex(opposite_edge%2)
+        new_vertex = self._add_vertex(opposite_edge%2)
         if turn != None and abs(turn) == 1:
             old_vertex = self.opposite_vertex(vertex, out_edge)
             new_edge = self._rotate_list[self._quadsystem._quad._ep(out_edge)][turn]
             self.insert_edge(old_vertex, new_edge)
             square_vertex = self.opposite_vertex(old_vertex, new_edge)
-            square_edge = self.rotate(square_vertex, self._quadsystem._quad._ep(new_edge), turn)
-            self.add_edge(new_vertex, square_vertex, self._quadsystem._quad._ep(square_edge))
-        self.add_edge(new_vertex, vertex, opposite_edge)
+            square_edge = self._rotate(square_vertex, self._quadsystem._quad._ep(new_edge), turn)
+            self._add_edge(new_vertex, square_vertex, self._quadsystem._quad._ep(square_edge))
+        self._add_edge(new_vertex, vertex, opposite_edge)
         return new_vertex
