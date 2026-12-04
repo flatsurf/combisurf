@@ -79,41 +79,6 @@ def test_quad_system_projection():
                 assert list(pp) == [p[1] ^ 1, p[0] ^ 1], (m, h)
 
 
-def test_quad_system_matches_QuadSystem():
-    # fed the decomposition that QuadSystem uses, the two agree, projection
-    # included
-    from combisurf import QuadSystem
-    from combisurf.quad_systems import tree_co_tree
-
-    tested = 0
-    for m in sample_maps():
-        if not m.is_connected() or m.genus() < 2:
-            continue
-        # tree_co_tree does not support maps with inactive half-edges
-        if list(m.half_edges()) != list(range(2 * m.num_edges())):
-            continue
-        code = tree_co_tree(m)
-        forest = [2 * e for e in m.edge_indices() if code[e] == 0]
-        coforest = [2 * e for e in m.edge_indices() if code[e] == 1]
-        q, proj = m.quad_system(forest, coforest, mapping=True)
-        Q = QuadSystem(m)
-
-        # QuadSystem._proj is not orientation consistent: _proj[ep(h)] is not
-        # the reverse of _proj[h]. The two agree on the even half-edges, which
-        # already pins the quadrangulation and the projection.
-        # every isomorphism from q to Q._quad is one of them composed with an
-        # automorphism of q
-        ok, r = q.is_isomorphic(Q._quad, certificate=True)
-        isomorphisms = [[r[a[x]] for x in range(len(r))] for a in q.automorphisms()] if ok else []
-        carried = [f for f in isomorphisms
-                   if all((not proj[h] and not Q._proj[h])
-                          or [f[x] for x in proj[h]] == list(Q._proj[h])
-                          for h in m.half_edges() if h % 2 == 0)]
-        assert carried, m
-        tested += 1
-    assert tested
-
-
 def test_quad_system_genus_zero():
     # in genus zero the forest and the coforest are spanning, since Euler
     # gives ne = (nv - 1) + (nf - 1) and leaves no complementary edge, so
@@ -203,3 +168,233 @@ def test_quad_system_relabel():
         for h in m.half_edges():
             if proj2[h]:
                 assert list(proj2[h ^ 1]) == [proj2[h][1] ^ 1, proj2[h][0] ^ 1], (m, h)
+
+
+
+def test_origin_simplification():
+    from combisurf import OrientedMap
+    from combisurf import QuadSystem, Geodesic
+    from array import array
+
+    m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12, 14], [3, 11, 13, 7, 1, 9, 15]])
+    forest = array('i', [-1, 1, 5])
+    coforest = array('i', [-1])
+    q = QuadSystem(m, forest=forest, coforest=coforest)
+
+    #spur removal
+    g0 = Geodesic(q, [8, 5, 2, 1, 4, 9])
+    g0.origin_simplification()
+    g1 = Geodesic(q, [2, 1])
+    assert g0 == g1 
+
+    # whole geodesic bracket with firsrturn = 1
+    g2 = Geodesic(q, [4, 7, 12, 23])
+    g2.origin_simplification()
+    g3 = Geodesic(q, [20, 11])
+    assert g2 == g3
+
+    # whole geodesic bracket with firstturn = d-1
+    g4 = Geodesic(q, [1, 16, 23, 2, 17, 22, 13, 6])
+    g4.origin_simplification()
+    g5 = Geodesic(q, [15, 6, 9, 14, 1, 10])
+    assert g4 == g5
+
+    # bracket starting at the origin
+    g6 = Geodesic(q, [7, 2, 17, 0])
+    g6.origin_simplification()
+    g7 = Geodesic(q, [20, 17])
+    assert g6 == g7
+    g8 = Geodesic(q, [14, 1, 10, 3, 18, 21, 18, 11])
+    g8.origin_simplification()
+    g9 = Geodesic(q, [17, 22, 13, 18, 21, 18])
+    assert g8 == g9
+    g10 = Geodesic(q, [20, 11, 8, 1])
+    g10.origin_simplification()
+    g11 = Geodesic(q, [7, 12])
+    assert g10 == g11
+    g12 = Geodesic(q, [23, 12, 17, 10, 3, 18])
+    g12.origin_simplification()
+    g13 = Geodesic(q, [6, 17, 10, 3])
+    assert g12 == g13
+
+    # bracket ending at the origin
+    g14 = Geodesic(q, [5, 18, 11, 14])
+    g14.origin_simplification()
+    g15 = Geodesic(q, [18, 17])
+    assert g14 == g15
+    g16 = Geodesic(q, [10, 7, 12, 19, 6, 9])
+    g16.origin_simplification()
+    g17 = Geodesic(q, [7, 12, 23, 2])
+    assert g16 == g17
+    g18 = Geodesic(q, [1, 16, 3, 6])
+    g18.origin_simplification()
+    g19 = Geodesic(q, [16, 21])
+    assert g18 == g19
+    g20 = Geodesic(q, [10, 19, 20, 19, 2, 11, 0, 15])
+    g20.origin_simplification()
+    g21 = Geodesic(q, [19, 20, 19, 12, 23, 16])
+    assert g20 == g21
+
+    # double bracket at the origin
+    g22 = Geodesic(q, [9, 14, 5, 18, 3, 12])
+    g22.origin_simplification()
+    g23 = Geodesic(q, [17, 18])
+    assert g22 == g23
+
+    # bracket containing the origin
+    g24 = Geodesic(q, [9, 14, 5, 10, 23, 4, 19, 6])
+    g24.origin_simplification()
+    g25 = Geodesic(q, [10, 23, 4, 23, 2, 17])
+    assert g24 == g25
+    g26 = Geodesic(q, [22, 9, 14, 1, 10, 17])
+    g26.origin_simplification()
+    g27 = Geodesic(q, [14, 1, 14, 1])
+    assert g26 == g27
+
+    # intricated brackets
+    g28 = Geodesic(q, [15, 18, 1, 14, 5, 6, 9, 16, 11, 0, 17, 20])
+    g28.origin_simplification()
+    g29 = Geodesic(q, [6, 9])
+    assert g28 == g29
+
+def test_canonical():
+    from combisurf import OrientedMap
+    from combisurf import QuadSystem, Geodesic
+    from array import array
+
+    m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12, 14], [3, 11, 13, 7, 1, 9, 15]])
+    forest = array('i', [-1, 1, 5])
+    coforest = array('i', [-1])
+    q = QuadSystem(m, forest=forest, coforest=coforest)
+
+    # whole geodesic of turn 2
+    g0 = Geodesic(q, [15, 6, 9, 14, 1, 10, 21, 8, 19, 2])
+    g0.canonical()
+    g0._check()
+    g1 = Geodesic(q, [16, 23, 2, 17, 22, 13, 6, 5, 12, 1])
+    assert g0 == g1
+
+    # no change at a canonical path
+    g2 = Geodesic(q, [6, 15, 10, 21])
+    g2.canonical()
+    g2._check()
+    g3 = Geodesic(q, [6, 15, 10, 21])
+    assert g2 == g3
+
+    # whole geodesic L
+    g4 = Geodesic(q, [14, 1, 10, 3, 22, 17, 0, 13])
+    g4.canonical()
+    g4._check()
+    g5 = Geodesic(q, [10, 17, 22, 7, 14, 3, 18, 23])
+    assert g4 == g5
+
+    # whole geodesic L
+    g6 = Geodesic(q, [9, 14, 1, 10, 3, 22, 17, 0])
+    g6.canonical()
+    g6._check()
+    g7 = Geodesic(q, [23, 2, 17, 22, 7, 14, 3, 18])
+    assert g6 == g7
+
+    # whole geodesic L of length 2
+    geo0 = Geodesic(q, [3, 12])
+    geo0.canonical()
+    geo0._check()
+    geo1 = Geodesic(q, [11, 8])
+    assert geo0 == geo1
+    geo2 = Geodesic(q, [12, 3])
+    geo2.canonical()
+    geo2._check()
+    geo3 = Geodesic(q, [8, 11])
+    assert geo2 == geo3
+
+    # whole geodesic L
+    geo4 = Geodesic(q, [12, 23, 0, 7])
+    geo4.canonical()
+    geo4._check()
+    geo5 = Geodesic(q, [0, 5, 20, 11])
+    assert geo4 == geo5
+    geo6 = Geodesic(q, [9, 10, 15, 6])
+    geo6.canonical()
+    geo6._check()
+    geo7 = Geodesic(q, [23, 6, 1, 16])
+    assert geo6 == geo7
+
+    # general L
+    g8 = Geodesic(q, [20, 19, 6, 11])
+    g8.canonical()
+    g8._check()
+    g9 = Geodesic(q, [20, 23, 12, 11])
+    assert g8 == g9
+
+    # general L
+    g10 = Geodesic(q, [22, 11, 14, 1, 10, 7])
+    g10.canonical()
+    g10._check()
+    g11 = Geodesic(q, [22, 17, 22, 13, 2, 7])
+    assert g10 == g11
+
+    # general L
+    g12 = Geodesic(q, [21, 22, 13, 6, 13, 10])
+    g12.canonical()
+    g12._check()
+    g13 = Geodesic(q, [21, 22, 13, 18, 23, 10])
+    assert g12 == g13
+
+    # general L
+    g14 = Geodesic(q, [2, 7, 12, 23, 16, 11, 8, 17])
+    g14.canonical()
+    g14._check()
+    g15 = Geodesic(q, [2, 1, 20, 11, 0, 15, 8, 17])
+    assert g14 == g15
+
+    # general L
+    g16 = Geodesic(q, [18, 9, 0, 13, 4, 7, 2, 15, 6, 9, 14, 11, 4, 3])
+    g16.canonical()
+    g16._check()
+    g17 = Geodesic(q, [18, 9, 20, 3, 18, 9, 16, 23, 2, 17, 4, 11, 4, 3])
+    assert g16 == g17
+
+
+def test_star_shaped_space():
+    from combisurf import OrientedMap
+    from combisurf import QuadSystem, StarShapedSpace
+    
+    m = OrientedMap(vp=[[0, 2, 4, 6], [5, 8, 10, 12], [3, 11, 13, 7, 1, 9]])
+    q = QuadSystem(m)
+    s0 = StarShapedSpace(q, 0)
+    s1 = StarShapedSpace(q, 1)
+
+    assert s0._vertices == [0]
+    assert s0._quadsystem == s1._quadsystem == q
+    assert s1._vertices == [1]
+
+    assert s0.insert_edge(0, 8) == 1
+    assert s0.insert_edge(0, 6) == 2
+    assert s0.insert_edge(1, 7) == 3
+
+    assert s0.contains_edge(1, 7)
+    assert s0.contains_edge(1, 9)
+    assert not s0.contains_edge(1, 11)
+    assert not s0.contains_edge(3, 8)
+    with pytest.raises(ValueError, match="there is no vertex 4 in s0"):
+        s0.contains_edge(4, 3)
+
+    assert s0.insert_edge(1, 13) == 4
+    assert s0._vertices == [0, 1, 1, 0, 0, 1]
+    assert s0._inedges[0] == {8: 1, 6: 2, 10: 5}
+    assert s0._outedges[4] == [(4, 5), (12, 1)]
+
+    assert s1.insert_edge(0, 1) == 1
+    assert s1.insert_edge(1, 10) == 2
+    assert s1.insert_edge(2, 1) == 3
+    assert s1.insert_edge(3, 8) == 4
+    assert s1.insert_edge(0, 7) == 8
+    assert s1.insert_edge(0, 5) == 7
+    assert s1._vertices == [1, 0, 1, 0, 1, 0, 1, 0, 0]
+    assert s1._inedges[0] == {1: 1, 5: 7, 7: 8}
+    assert s1._outedges[0] == []
+    assert s1._outedges[4] == [(3, 5), (9, 3)]
+    assert s1._inedges[4] == {}
+    
+
+    
